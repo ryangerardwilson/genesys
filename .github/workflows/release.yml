@@ -26,7 +26,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist/genesys/assets dist/genesys/snapshot
-          cp README.md _version.py agents.py alert.py checkout.py chromium.py config.py engine.py gdrive.py main.py manifest.py onepassword.py packages.py personal.py services.py shell.py snapshots.py state_repo.py themes.py wip.py install.sh requirements.txt dist/genesys/
+          cp README.md _version.py main.py provision.py install.sh requirements.txt dist/genesys/
           cp assets/default_config.toml dist/genesys/assets/
           cp snapshot/system_manifest.json dist/genesys/snapshot/
           printf '__version__ = "%s"\n' "${VERSION}" > dist/genesys/_version.py
