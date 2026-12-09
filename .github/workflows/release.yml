@@ -1,0 +1,42 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set version env
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          VERSION="${TAG#v}"
+          echo "TAG=${TAG}" >> "$GITHUB_ENV"
+          echo "VERSION=${VERSION}" >> "$GITHUB_ENV"
+
+      - name: Build release bundle
+        run: |
+          set -euo pipefail
+          mkdir -p dist/genesys/assets dist/genesys/snapshot
+          cp README.md _version.py agents.py alert.py checkout.py chromium.py config.py engine.py gdrive.py main.py manifest.py onepassword.py packages.py personal.py services.py shell.py snapshots.py state_repo.py themes.py wip.py install.sh requirements.txt dist/genesys/
+          cp assets/default_config.toml dist/genesys/assets/
+          cp snapshot/system_manifest.json dist/genesys/snapshot/
+          printf '__version__ = "%s"\n' "${VERSION}" > dist/genesys/_version.py
+          tar -C dist -czf genesys-linux-x64.tar.gz genesys
+
+      - name: Create release and upload asset
+        uses: softprops/action-gh-release@v1
+        with:
+          tag_name: ${{ env.TAG }}
+          files: |
+            genesys-linux-x64.tar.gz
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

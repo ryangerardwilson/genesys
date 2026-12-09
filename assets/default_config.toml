@@ -1,0 +1,10 @@
+[paths]
+repo_root = "$HOME/OpenSource/genesys"
+
+[state]
+bucket = "genesys"
+manifest_path = "system_manifest.json"
+
+[alerts]
+# Gmail preset that emails backup failures to its own address. Empty skips email.
+gmail_preset = "1"
