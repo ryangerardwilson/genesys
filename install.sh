@@ -96,6 +96,19 @@ extract_source() {
   find "$out_dir" -type d -name "__pycache__" -exec rm -rf {} + 2>/dev/null || true
 }
 
+# require_release refuses a checkout that is not a release of the commit it
+# has checked out: the tree is clean, untracked files included, and HEAD is
+# on the branch's upstream. Genesys keeps __version__ in _version.py, which
+# c3po version check does not read, so the installer checks this itself.
+require_release() {
+  local checkout=$1
+  command -v git >/dev/null 2>&1 || die "'git' is required to check ${checkout}."
+  [[ -z "$(git -C "$checkout" status --porcelain --untracked-files=normal 2>/dev/null)" ]] ||
+    die "${checkout} has uncommitted changes; commit and push before you install"
+  git -C "$checkout" merge-base --is-ancestor HEAD '@{u}' 2>/dev/null ||
+    die "${checkout} is not on its upstream; push it before you install"
+}
+
 existing_public_launcher_is_managed() {
   [[ -f "$PUBLIC_LAUNCHER" ]] || return 1
   grep -Fq "# Managed by genesys installer local-bin launcher" "$PUBLIC_LAUNCHER"
@@ -240,6 +253,7 @@ trap 'rm -rf "$tmp_dir"' EXIT
 
 if [[ -n "$binary_path" ]]; then
   [[ -e "$binary_path" ]] || { print_message error "Local path not found: $binary_path"; exit 1; }
+  [[ ! -d "$binary_path" ]] || require_release "$binary_path"
   print_message info "\nInstalling ${APP} from local path: ${binary_path}"
   extract_source "$binary_path" "$SOURCE_DIR"
 fi

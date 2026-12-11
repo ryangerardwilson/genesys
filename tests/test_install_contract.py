@@ -67,13 +67,57 @@ class InstallContractTests(unittest.TestCase):
             self.assertTrue(public_launcher.exists())
             self.assertIn("/OpenSource/genesys/main.py", public_launcher.read_text(encoding="utf-8"))
 
+    def _released_git(self, bin_dir: Path) -> None:
+        # The checkout under test may be dirty; a git that reports it clean
+        # and pushed lets the install go on.
+        bin_dir.mkdir(exist_ok=True)
+        self._write_executable(bin_dir / "git", "#!/usr/bin/bash\nexit 0\n")
+
+    def _git(self, repo: Path, *args: str) -> None:
+        env = {**os.environ, "GIT_CONFIG_GLOBAL": os.devnull, "GIT_AUTHOR_NAME": "t",
+               "GIT_AUTHOR_EMAIL": "t@t", "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@t"}
+        subprocess.run(["git", "-C", str(repo), *args], check=True, capture_output=True, env=env)
+
+    def test_local_source_install_refuses_a_dirty_or_unpushed_checkout(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            home_dir = tmp_path / "home"
+            checkout = tmp_path / "genesys"
+            bare = tmp_path / "genesys.git"
+            home_dir.mkdir()
+            checkout.mkdir()
+            bare.mkdir()
+            (checkout / "main.py").write_text("print('genesys')\n", encoding="utf-8")
+            (checkout / "_version.py").write_text('__version__ = "1.0.0"\n', encoding="utf-8")
+            self._git(checkout, "init", "-q", "-b", "main")
+            self._git(checkout, "add", "-A")
+            self._git(checkout, "commit", "-qm", "init")
+            self._git(bare, "init", "-q", "--bare", "-b", "main")
+            self._git(checkout, "remote", "add", "origin", str(bare))
+
+            with self.assertRaises(subprocess.CalledProcessError) as caught:
+                self._run_installer(home_dir, "from", str(checkout))
+            self.assertIn("is not on its upstream", caught.exception.stdout)
+            self._git(checkout, "push", "-q", "-u", "origin", "main")
+            (checkout / "_version.py").write_text('__version__ = "1.1.0"\n', encoding="utf-8")
+            with self.assertRaises(subprocess.CalledProcessError) as caught:
+                self._run_installer(home_dir, "from", str(checkout))
+            self.assertIn("has uncommitted changes", caught.exception.stdout)
+            self._git(checkout, "commit", "-qam", "bump")
+            with self.assertRaises(subprocess.CalledProcessError) as caught:
+                self._run_installer(home_dir, "from", str(checkout))
+            self.assertIn("is not on its upstream", caught.exception.stdout)
+            self.assertFalse((home_dir / ".genesys" / "app" / "source" / "main.py").exists())
+
     def test_local_source_install_writes_managed_launchers(self):
         with tempfile.TemporaryDirectory() as tmp:
             home_dir = Path(tmp)
             bashrc_path = home_dir / '.bashrc'
             bashrc_path.write_text('# existing shell config\n', encoding='utf-8')
+            bin_dir = home_dir / "bin"
+            self._released_git(bin_dir)
 
-            result = self._run_installer(home_dir, "from", str(INSTALLER.parent))
+            result = self._run_installer(home_dir, "from", str(INSTALLER.parent), path_prefix=bin_dir)
 
             internal_launcher = home_dir / ".genesys" / "bin" / 'genesys'
             self.assertTrue(internal_launcher.exists())
@@ -117,6 +161,7 @@ class InstallContractTests(unittest.TestCase):
                 "set -euo pipefail\n"
                 'printf \'%s\\n\' "$*" >> "$GENESYS_SYSTEMCTL_LOG"\n',
             )
+            self._released_git(bin_dir)
             os.environ["GENESYS_SYSTEMCTL_LOG"] = str(log_path)
             self.addCleanup(os.environ.pop, "GENESYS_SYSTEMCTL_LOG", None)
 
