@@ -15,8 +15,8 @@ GENESYS_TIMER="$SYSTEMD_USER_DIR/genesys.timer"
 GENESYS_ALERT_SERVICE="$SYSTEMD_USER_DIR/genesys-alert@.service"
 HOME_SNAPSHOT_SERVICE="$SYSTEMD_USER_DIR/genesys-home-snapshot.service"
 HOME_SNAPSHOT_TIMER="$SYSTEMD_USER_DIR/genesys-home-snapshot.timer"
-ALERTED_UNITS=(genesys genesys-home-snapshot nebula-sql-backup gdrive)
-NETWORKED_UNITS=(genesys nebula-sql-backup gdrive)
+ALERTED_UNITS=(genesys genesys-home-snapshot nebula-sql-backup)
+NETWORKED_UNITS=(genesys nebula-sql-backup)
 
 
 usage() {
