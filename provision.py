@@ -19,11 +19,8 @@ ROOT = "https://github.com/ryangerardwilson"
 # nebula first, so later installers can reach it. skills has no binary.
 REPOS = (
     ("nebula", True),
-    ("c3po", True),
+    ("millennium-falcon", True),
     ("l337", True),
-    ("tesseract", True),
-    ("r2d2", True),
-    ("crusade", True),
     ("skills", False),
 )
 SSH_KEY = Path(".ssh/keys/vultr-del-vc2")

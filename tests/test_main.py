@@ -41,7 +41,8 @@ class MainContractTests(unittest.TestCase):
     def test_version_is_single_line(self):
         result = run_app("version")
         self.assertEqual(result.returncode, 0)
-        self.assertEqual(result.stdout.strip(), "2.0.0")
+        import _version
+        self.assertEqual(result.stdout.strip(), _version.__version__)
 
     def test_upgrade_invokes_installer(self):
         with mock.patch("main.subprocess.run") as run_command:

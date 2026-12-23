@@ -27,7 +27,7 @@ class ProvisionTests(unittest.TestCase):
         self.assertEqual(provision.REPOS[0], ("nebula", True))
         self.assertEqual(provision.REPOS[-1], ("skills", False))
         names = [name for name, _install in provision.REPOS]
-        self.assertEqual(names, ["nebula", "c3po", "l337", "tesseract", "r2d2", "crusade", "skills"])
+        self.assertEqual(names, ["nebula", "millennium-falcon", "l337", "skills"])
 
     def test_run_logs_in_then_installs_without_passing_the_token(self):
         calls: list[list[str]] = []
@@ -60,8 +60,8 @@ class ProvisionTests(unittest.TestCase):
             write_ssh.assert_called_once_with(home, "ssh-token")
         clones = [command for command in calls if command[:2] == ["git", "clone"]]
         installs = [command for command in calls if "install.sh" in " ".join(command)]
-        self.assertEqual(len(clones), 7)
-        self.assertEqual(len(installs), 6)
+        self.assertEqual(len(clones), 4)
+        self.assertEqual(len(installs), 3)
         self.assertTrue(installs[0][1].endswith("nebula/install.sh"))
         self.assertNotIn("skills/install.sh", " ".join(" ".join(command) for command in installs))
 

@@ -1,6 +1,6 @@
 # genesys
 
-Installs c3po, nebula, l337, tesseract, r2d2, crusade, and skills into `~/OpenSource`, and installs the binaries those tools ship. Each tool reads its own state from Nebula. Genesys does not copy that state.
+Installs nebula, millennium-falcon (`mf`), l337, and skills into `~/OpenSource`, and installs the binaries those tools ship. Each tool reads its own state from Nebula. Genesys does not copy that state.
 
 ## Run
 
