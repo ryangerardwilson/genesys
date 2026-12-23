@@ -20,7 +20,6 @@ ROOT = "https://github.com/ryangerardwilson"
 REPOS = (
     ("nebula", True),
     ("millennium-falcon", True),
-    ("l337", True),
     ("skills", False),
 )
 SSH_KEY = Path(".ssh/keys/vultr-del-vc2")
